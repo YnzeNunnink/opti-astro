@@ -24,6 +24,11 @@ This workflow guides you through creating a new component, pushing its definitio
                 "type": "string",
                 "displayName": "Title",
                 "required": true
+            },
+            "Image": {
+                "type": "contentReference",
+                "displayName": "Image",
+                "allowedTypes": ["Image"]
             }
         }
     }
@@ -64,34 +69,85 @@ This workflow guides you through creating a new component, pushing its definitio
 
 7.  **Create GraphQL Query**
     Create a `[ComponentName].graphql` file in the component directory.
+    **Important:**
+    - The fragment name MUST match the component name (e.g., `fragment [ComponentName] on [ComponentName]`).
+    - For `contentReference` fields (like images), use the `...ContentUrl` fragment.
+    - For `string` fields with `format: "html"`, you must select the subfield `{ html }` or `{ json }`.
+    
     Example:
     ```graphql
-    fragment [ComponentName]Data on [ComponentName] {
+    fragment [ComponentName] on [ComponentName] {
         Title
+        Image {
+            ...ContentUrl
+        }
     }
     ```
 
-8.  **Generate Query SDK**
+8.  **Register Component in GraphQL**
+    Add your new component fragment to `src/cms/components/allComponents.graphql`.
+    Add `...[ComponentName]` to the `AllComponentsExceptGrid` fragment list.
+    ```graphql
+    fragment AllComponentsExceptGrid on _IComponent {
+        ...Text
+        ...Image
+        # ... other components
+        ...[ComponentName]
+    }
+    ```
+
+9.  **Generate Query SDK**
     // turbo
     Run codegen again to generate the TypeScript SDK for your new query.
     ```bash
     npm run codegen
     ```
 
-9.  **Implement Component**
+10. **Implement Component**
     Create the `[ComponentName].astro` file and use the generated types.
-    You can also create `[ComponentName]Styling.ts` for Tailwind classes.
+    **Important:** Use a relative path to import the SDK (e.g., `../../../../__generated/sdk`).
+    
     ```astro
     ---
-    import { type [ComponentName]DataFragment } from '@/__generated/sdk';
+    import { type [ComponentName]Fragment } from '../../../../__generated/sdk';
+    import { Image as AstroImage } from 'astro:assets';
     
     interface Props {
-        data: [ComponentName]DataFragment;
+        data: [ComponentName]Fragment;
     }
     
     const { data } = Astro.props;
+    const imageUrl = (data.Image as any)?.item?.Url || (data.Image as any)?.url?.default;
     ---
     <div class="p-4">
         <h1>{data.Title}</h1>
+        {imageUrl && <AstroImage src={imageUrl} inferSize alt="" />}
     </div>
+    ```
+
+11. **Register Component in Astro**
+    Update `src/cms/components/_Components.astro` to enable rendering of your new component.
+    1. Import the component at the top:
+       ```typescript
+       import [ComponentName] from './[ComponentName]/[ComponentName].astro';
+       ```
+    2. Add the rendering logic in the main block:
+       ```astro
+       {
+           componentType === '[ComponentName]' && (
+               <[ComponentName]
+                   key={data?.key}
+                   contentPayload={contentPayload}
+                   data={component}
+                   displaySettings={displaySettings}
+               />
+           )
+       }
+       ```
+
+12. **Verify Component**
+    // turbo
+    Run the type check to ensure everything is wired up correctly.
+    ```bash
+    npm run check
     ```

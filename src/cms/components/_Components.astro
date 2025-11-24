@@ -18,6 +18,7 @@ import Paragraph from './ParagraphComponent/Paragraph.astro';
 import Text from './TextComponent/Text.astro';
 import Video from './VideoComponent/Video.astro';
 import VideoExternal from './VideoExternalComponent/VideoExternal.astro';
+import Testimonial from './Testimonial/Testimonial.astro';
 import OptiForm from '../forms/base/OptiFormsContainerDataComponent/OptiForm.astro';
 
 interface Props {
@@ -226,3 +227,5 @@ const componentType = component._metadata.types[0];
         <OptiForm contentPayload={contentPayload} grid={component} />
     )
 }
+
+{componentType === 'Testimonial' && <Testimonial data={component} />}

@@ -1,0 +1,43 @@
+{
+    "key": "Testimonial",
+    "displayName": "Testimonial",
+    "description": "A component to display a user testimonial with a quote, author name, and image.",
+    "baseType": "component",
+    "properties": {
+        "Quote": {
+            "type": "string",
+            "displayName": "Quote",
+            "description": "The testimonial text",
+            "required": true,
+            "format": "html"
+        },
+        "Author": {
+            "type": "string",
+            "displayName": "Author",
+            "description": "Name of the author",
+            "required": true
+        },
+        "AuthorImage": {
+            "type": "contentReference",
+            "displayName": "Author Image",
+            "description": "Image of the author",
+            "allowedTypes": [
+                "Image"
+            ]
+        },
+        "Role": {
+            "type": "string",
+            "displayName": "Role",
+            "description": "Role of the author (e.g. CEO of Workcation)",
+            "required": false
+        },
+        "CompanyLogo": {
+            "type": "contentReference",
+            "displayName": "Company Logo",
+            "description": "Logo of the company",
+            "allowedTypes": [
+                "Image"
+            ]
+        }
+    }
+}

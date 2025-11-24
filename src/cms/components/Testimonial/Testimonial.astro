@@ -1,0 +1,66 @@
+---
+import { Image as AstroImage } from 'astro:assets';
+import type { TestimonialFragment } from '../../../../__generated/sdk';
+import { getTestimonialClasses } from './TestimonialStyling';
+
+interface Props {
+    data: TestimonialFragment;
+}
+
+const { data } = Astro.props;
+const styles = getTestimonialClasses();
+
+const authorImageUrl =
+    (data.AuthorImage as any)?.item?.Url ||
+    (data.AuthorImage as any)?.url?.default ||
+    null;
+const authorImageAlt =
+    (data.AuthorImage as any)?.item?.AltText || data.Author || 'Author image';
+
+const companyLogoUrl =
+    (data.CompanyLogo as any)?.item?.Url ||
+    (data.CompanyLogo as any)?.url?.default ||
+    null;
+const companyLogoAlt =
+    (data.CompanyLogo as any)?.item?.AltText || 'Company logo';
+---
+
+<div class={styles.container}>
+    {
+        companyLogoUrl && (
+            <AstroImage
+                src={companyLogoUrl}
+                alt={companyLogoAlt}
+                class={styles.companyLogo}
+                inferSize
+            />
+        )
+    }
+
+    <blockquote class={styles.quote} set:html={data.Quote?.html} />
+
+    <div class={styles.authorSection}>
+        {
+            authorImageUrl && (
+                <AstroImage
+                    src={authorImageUrl}
+                    alt={authorImageAlt}
+                    class={styles.authorImage}
+                    width={48}
+                    height={48}
+                />
+            )
+        }
+        <div class={styles.authorInfo}>
+            <span class={styles.authorName}>{data.Author}</span>
+            {
+                data.Role && (
+                    <>
+                        <span class={styles.separator}>•</span>
+                        <span class={styles.role}>{data.Role}</span>
+                    </>
+                )
+            }
+        </div>
+    </div>
+</div>

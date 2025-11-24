@@ -1,0 +1,13 @@
+fragment Testimonial on Testimonial {
+  Quote {
+    html
+  }
+  Author
+  Role
+  AuthorImage {
+    ...ContentUrl
+  }
+  CompanyLogo {
+    ...ContentUrl
+  }
+}
